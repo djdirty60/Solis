@@ -1,0 +1,32 @@
+name: Solis tv-app bouwen
+on:
+  push:
+    paths: ['tv-app/**', '.github/workflows/solistv.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen installeren
+        run: brew install xcodegen
+      - name: Project maken
+        working-directory: tv-app
+        run: xcodegen generate
+      - name: Bouwen (zonder ondertekening)
+        working-directory: tv-app
+        run: |
+          xcodebuild -project SolisTV.xcodeproj -scheme SolisTV -configuration Release -sdk appletvos \
+            -destination 'generic/platform=tvOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40
+          test -d build/Build/Products/Release-appletvos/SolisTV.app
+      - name: IPA maken
+        working-directory: tv-app
+        run: |
+          mkdir -p Payload && cp -R build/Build/Products/Release-appletvos/SolisTV.app Payload/
+          zip -qr SolisTV.ipa Payload
+          ls -la SolisTV.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SolisTV-ipa
+          path: tv-app/SolisTV.ipa
