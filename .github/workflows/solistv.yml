@@ -8,11 +8,6 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: XcodeGen installeren
-        run: brew install xcodegen
-      - name: Project maken
-        working-directory: tv-app
-        run: xcodegen generate
       - name: Bouwen (zonder ondertekening)
         working-directory: tv-app
         run: |
